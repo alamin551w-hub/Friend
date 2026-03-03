@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do you love me?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom animations and styling to complement Tailwind */
+        body {
+            background-color: #fdf2f8; /* Tailwind pink-50 */
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif; /* Cute, playful font */
+            overflow: hidden; /* Prevent scrolling when the button flies away */
+            touch-action: none; /* Prevent accidental scrolling on mobile */
+        }
+
+        .btn {
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* The tricky button */
+        #noBtn {
+            position: absolute; /* Needs to be absolute to move around */
+            transition: top 0.3s ease, left 0.3s ease; /* Smooth floating movement */
+            z-index: 10;
+        }
+
+        /* Container to keep initial layout clean */
+        #buttonContainer {
+             position: relative;
+             height: 50px; /* Give it some space */
+             width: 100%;
+             display: flex;
+             justify-content: center;
+             gap: 1rem;
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative select-none">
+
+    <!-- Main Content Area -->
+    <div id="mainContent" class="text-center w-full max-w-md p-6 fade-in">
+        
+        <!-- Main Image -->
+        <!-- Using a placeholder, but this is commonly a cute cat/bear begging -->
+        <img 
+            id="mainImage" 
+            src="https://media.tenor.com/efMhX23N_D8AAAAj/tkthao219-bubududu.gif" 
+            alt="Cute please" 
+            class="mx-auto rounded-xl shadow-md w-64 h-64 object-cover mb-6 border-4 border-white"
+            onerror="this.src='https://placehold.co/400x400/ffb6c1/ffffff?text=Cute+Please';"
+        />
+
+        <h1 class="text-3xl font-bold text-pink-500 mb-8" id="questionText">You are my best friend.</h1>
+
+        <div id="buttonContainer" class="flex items-center justify-center space-x-4">
+            <!-- Yes Button -->
+            <button 
+                id="yesBtn" 
+                class="btn bg-pink-500 text-white font-bold py-3 px-8 rounded-full shadow-lg border-2 border-pink-600 hover:bg-pink-600 focus:outline-none"
+            >
+                Yes
+            </button>
+
+            <!-- No Button -->
+            <!-- Initial inline styles keep it in flow before interaction -->
+            <button 
+                id="noBtn" 
+                class="btn bg-white text-pink-500 font-bold py-3 px-8 rounded-full shadow-lg border-2 border-pink-200 hover:bg-pink-50 focus:outline-none"
+                style="position: relative; top: 0; left: 0;"
+            >
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Content Area (Hidden Initially) -->
+    <div id="successContent" class="hidden text-center w-full max-w-md p-6">
+        <img 
+            src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" 
+            alt="Celebration" 
+            class="mx-auto rounded-xl shadow-lg w-64 h-64 object-cover mb-6 border-4 border-white fade-in"
+            onerror="this.src='https://placehold.co/400x400/ff69b4/ffffff?text=Yay!';"
+        />
+        <h1 class="text-4xl font-bold text-red-500 fade-in drop-shadow-sm">I knew it! ❤️</h1>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const mainContent = document.getElementById('mainContent');
+            const successContent = document.getElementById('successContent');
+            let isMoving = false; // Prevent overlapping triggers
+
+            // Function to move the "No" button
+            const moveNoButton = () => {
+                if (isMoving) return;
+                isMoving = true;
+
+                // Change position from relative to absolute on first interaction
+                if (noBtn.style.position !== 'absolute') {
+                    noBtn.style.position = 'absolute';
+                }
+
+                // Get window dimensions
+                const windowWidth = window.innerWidth;
+                const windowHeight = window.innerHeight;
+
+                // Get button dimensions to keep it within bounds
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+
+                // Calculate random positions (keeping a small padding from edges)
+                const padding = 20;
+                const maxLeft = windowWidth - btnWidth - padding;
+                const maxTop = windowHeight - btnHeight - padding;
+
+                // Generate random coordinates
+                // We ensure it doesn't land right back under the cursor by moving it at least a bit
+                const randomLeft = Math.max(padding, Math.random() * maxLeft);
+                const randomTop = Math.max(padding, Math.random() * maxTop);
+
+                // Apply new position
+                noBtn.style.left = `${randomLeft}px`;
+                noBtn.style.top = `${randomTop}px`;
+
+                // Small delay to prevent rapid-fire triggering
+                setTimeout(() => {
+                    isMoving = false;
+                }, 100);
+            };
+
+            // Event listeners for moving the "No" button
+            // Mouse hover for desktop
+            noBtn.addEventListener('mouseenter', moveNoButton);
+            
+            // Touch/Click for mobile and persistent clickers
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault(); // Prevent accidental clicks if they manage to touch it
+                moveNoButton();
+            });
+            noBtn.addEventListener('click', moveNoButton); // Just in case they manage to click it
+
+            // Event listener for the "Yes" button
+            yesBtn.addEventListener('click', () => {
+                // Hide main content
+                mainContent.classList.add('hidden');
+                
+                // Show success content
+                successContent.classList.remove('hidden');
+                successContent.classList.add('flex', 'flex-col', 'items-center', 'justify-center');
+                
+                // Add some confetti effect (optional, simple implementation)
+                createConfetti();
+            });
+
+            // Simple Confetti effect for extra celebration
+            function createConfetti() {
+                const colors = ['#ff69b4', '#ff1493', '#ffc0cb', '#ffb6c1', '#ffffff'];
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'absolute';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.top = '-10px';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.opacity = Math.random();
+                    confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                    confetti.style.zIndex = '100';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    
+                    document.body.appendChild(confetti);
+
+                    // Animate falling
+                    const animationDuration = Math.random() * 3 + 2; // 2 to 5 seconds
+                    confetti.animate([
+                        { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+                        { transform: `translate3d(${Math.random()*100 - 50}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+                    ], {
+                        duration: animationDuration * 1000,
+                        easing: 'cubic-bezier(.37,0,.63,1)',
+                        fill: 'forwards'
+                    });
+
+                    // Cleanup
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, animationDuration * 1000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
